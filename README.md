@@ -11,16 +11,6 @@ The project includes:
 - Model training and evaluation
 - A demo application to test duplicate question detection
 
----
-
-## 👩‍🎓 Project Members
-
-| Name | Roll Number |
-|-----|-------------|
-| Hafsa Noor Muhammad | **(22SP-051-SE)** |
-| Huraira Riaz | **(22SP-036-SE)** |
-| M. Zain | **(22SP-012-SE)** |
-
 
 ---
 
