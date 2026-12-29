@@ -10,6 +10,7 @@ import nltk
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
 import warnings
+from features import build_features
 warnings.filterwarnings('ignore')
 
 import nltk
@@ -70,7 +71,7 @@ st.sidebar.info("""
 st.sidebar.header("Model Info")
 st.sidebar.text("Algorithm: Random Forest")
 st.sidebar.text("Features: TF-IDF, text statistics")
-st.sidebar.text("Accuracy: 69.30%")
+st.sidebar.text("Accuracy: see train_model.py output")
 
 # Load model and resources
 @st.cache_resource
@@ -87,68 +88,9 @@ def load_model():
 
 model, tfidf, feature_cols = load_model()
 
-def preprocess_text(text):
-    """Clean and preprocess text"""
-    if not isinstance(text, str):
-        return ""
-    
-    # Convert to lowercase
-    text = text.lower()
-    
-    # Remove special characters and digits
-    text = re.sub(r'[^a-zA-Z\s]', '', text)
-    
-    # Tokenize
-    tokens = word_tokenize(text)
-    
-    # Remove stopwords
-    stop_words = set(stopwords.words('english'))
-    tokens = [word for word in tokens if word not in stop_words]
-    
-    return ' '.join(tokens)
-
 def extract_features_from_pair(q1, q2, tfidf):
-    """Extract features from a question pair"""
-    # Preprocess questions
-    q1_clean = preprocess_text(q1)
-    q2_clean = preprocess_text(q2)
-    
-    # Basic text features
-    q1_len = len(q1_clean)
-    q2_len = len(q2_clean)
-    len_diff = abs(q1_len - q2_len)
-    
-    q1_word_count = len(q1_clean.split())
-    q2_word_count = len(q2_clean.split())
-    word_count_diff = abs(q1_word_count - q2_word_count)
-    
-    # Common words feature
-    common_words = len(set(q1_clean.split()) & set(q2_clean.split()))
-    
-    # TF-IDF features and cosine similarity
-    try:
-        # Transform questions
-        q1_tfidf = tfidf.transform([q1_clean])
-        q2_tfidf = tfidf.transform([q2_clean])
-        
-        # Calculate cosine similarity
-        cosine_sim = cosine_similarity(q1_tfidf, q2_tfidf)[0][0]
-    except:
-        cosine_sim = 0
-    
-    # Create feature dictionary
-    features = {
-        'q1_len': q1_len,
-        'q2_len': q2_len,
-        'len_diff': len_diff,
-        'q1_word_count': q1_word_count,
-        'q2_word_count': q2_word_count,
-        'word_count_diff': word_count_diff,
-        'common_words': common_words,
-        'cosine_similarity': cosine_sim
-    }
-    
-    return features, q1_clean, q2_clean
+    X, a, b = build_features([q1], [q2], tfidf)
+    return X.iloc[0].to_dict(), a[0], b[0]
 
 def main():
     """Main app interface"""
