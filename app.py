@@ -82,8 +82,8 @@ def load_model():
         tfidf = joblib.load('models/tfidf_vectorizer.pkl')
         feature_cols = joblib.load('models/feature_columns.pkl')
         return model, tfidf, feature_cols
-    except:
-        st.error("Model files not found. Please run train_model.py first!")
+    except Exception as e:
+        st.error(f"Model loading failed: {type(e).__name__}: {e}")
         return None, None, None
 
 model, tfidf, feature_cols = load_model()
