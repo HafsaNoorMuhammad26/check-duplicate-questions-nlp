@@ -2,141 +2,98 @@
 
 ## 📌 Project Description
 
-This project focuses on **Duplicate Question Detection** using **Natural Language Processing (NLP)** techniques.  
-The goal is to determine whether two questions are semantically similar (duplicates) or not. This type of system is commonly used in platforms like Quora, Stack Overflow, and discussion forums to reduce repeated questions and improve content organization.
+Detects whether two questions are duplicates (ask the same thing), as on Quora or Stack Overflow. It combines sentence embeddings, TF-IDF similarity and simple text statistics in a Random Forest classifier, with a Streamlit demo app.
 
-The project includes:
-- Text preprocessing
-- Feature extraction
-- Model training and evaluation
-- A demo application to test duplicate question detection
+## ⚙️ How It Works
 
+1. **Preprocessing** (`features.py`): lowercasing, expanding abbreviations (ML, AI, NLP, CV, DL), removing non-letters and stopwords, tokenizing.
+2. **Features:** text lengths, word counts, common words, TF-IDF cosine similarity, and embedding similarity (`all-MiniLM-L6-v2`, computed on the original text).
+3. **Classifier:** Random Forest.
 
----
+Training and the app both use `features.py`, so they process text the same way.
+
+## 📊 Results
+
+Evaluated on 20% of the first 50,000 rows of `questions.csv` (about 10,000 question pairs):
+
+| Metric | Without embeddings | With embeddings |
+|---|---|---|
+| Accuracy | 0.70 | 0.81 |
+| Precision (duplicate) | 0.59 | 0.73 |
+| Recall (duplicate) | 0.66 | 0.79 |
+| F1 (duplicate) | 0.62 | 0.76 |
+
+These numbers are from the output of `train_model.py`.
+
+## ⚠️ Limitations
+
+- About 1 in 5 predictions on the test data is wrong. Do not use it for important decisions without human review.
+- Some short paraphrases are missed. Example: "How old are you?" and "What is your age?" is predicted as **not duplicate**.
+- Very short questions give the model little to work with.
+- Stopword removal can drop meaningful words such as "how", "why" or "not".
+- English only. Removing non-letters also drops numbers, which affects the word-based features.
+- Trained on a 50,000-row sample of question pairs, so results may not carry over to other domains. Duplicate labels can be subjective.
+- The confidence score is the Random Forest's vote share, not a calibrated probability.
+- The plots in `models/` and the notebook are from an earlier version of the model.
 
 ## 📁 Project Structure
 
 ```
-
 check-duplicate-questions-nlp/
-│
-├── models/                  # Trained and saved models
-├── nltk_data/               # NLTK resources
-├── app.py                   # Application for demo/testing
-├── train_model.ipynb        # Model training notebook
-├── requirements.txt         # Required Python libraries
-└── README.md                # Project documentation
+├── models/              # Saved model, vectorizer and feature list
+├── nltk_data/           # NLTK resources
+├── app.py               # Streamlit demo app
+├── features.py          # Shared preprocessing and features
+├── train_model.py       # Training script
+├── train_model.ipynb    # Earlier experiments (not used by the app)
+├── questions.csv        # Question-pair dataset
+├── requirements.txt
+└── README.md
+```
 
-````
-
----
-
-````
-## 🛠️ Installation & Setup (Reproducibility Steps)
-
-Follow these steps to **reproduce the demo successfully**:
-
-### Step 1: Clone the Repository
+## 🛠️ Installation
 
 ```bash
 git clone https://github.com/HafsaNoorMuhammad26/check-duplicate-questions-nlp.git
 cd check-duplicate-questions-nlp
-````
-
----
-
-```
-### Step 2: Create a Virtual Environment (Optional but Recommended)
-
-```bash
 python -m venv venv
 ```
 
-Activate it:
+Activate the environment:
 
-* **Windows**
-
-```bash
-venv\Scripts\activate
-```
-
-* **Linux / macOS**
-
-```bash
-source venv/bin/activate
-```
-
----
-
-### Step 3: Install Dependencies
+- Windows: `venv\Scripts\activate`
+- Linux / macOS: `source venv/bin/activate`
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
+The first run needs internet to download the embedding model.
 
-### Step 4: Train the Model
+## ▶️ Run the App
 
-Open the notebook:
-
-```bash
-jupyter notebook train_model.ipynb
-```
-
-Run all cells to:
-
-* Load and preprocess the dataset
-* Train the duplicate question detection model
-* Save the trained model inside the `models/` folder
-
----
-
-### Step 5: Run the Demo Application
+A trained model is already included.
 
 ```bash
-python app.py
+streamlit run app.py
 ```
 
-Open your browser and go to:
+Open http://localhost:8501, enter two questions and click **Analyze Questions**.
 
+## 🔁 Retrain (Optional)
+
+```bash
+python train_model.py
 ```
-http://localhost:8501
-```
 
-(Port may vary depending on framework used)
+This overwrites the files in `models/`. Creating embeddings can take a long time on a CPU.
 
----
+## 🚀 Future Improvements
 
-## 🧪 Demo Usage
-
-1. Enter **Question 1**
-2. Enter **Question 2**
-3. Click **Predict**
-4. Output:
-
-   * **Duplicate** ✅
-   * **Not Duplicate** ❌
-
----
-
-## 📊 Dataset
-
-The model uses a **question-pair dataset** (e.g., Quora Question Pairs or a custom dataset) containing:
-
-* Question 1
-* Question 2
-* Label (Duplicate / Not Duplicate)
-
----
+- Try an embedding model trained specifically for duplicate questions.
+- Train on the full dataset.
+- Keep question words and negations during preprocessing.
 
 ## 📦 Technologies Used
 
-* Python
-* NLTK
-* Scikit-learn
-* Pandas
-* NumPy
-* Streamlit / Flask (for demo)
-
----
+Python, Sentence Transformers, scikit-learn, NLTK, pandas, NumPy, Streamlit
