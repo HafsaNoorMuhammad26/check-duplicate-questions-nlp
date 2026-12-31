@@ -24,6 +24,20 @@ def preprocess_text(text):
     return " ".join(w for w in word_tokenize(text) if w not in STOP)
 
 
+_embedder = None
+
+
+def embedding_similarity(q1_list, q2_list):
+    """Meaning-based similarity, computed on the original question text."""
+    global _embedder
+    if _embedder is None:
+        from sentence_transformers import SentenceTransformer
+        _embedder = SentenceTransformer("all-MiniLM-L6-v2")
+    a = _embedder.encode([str(q) for q in q1_list], normalize_embeddings=True, batch_size=64)
+    b = _embedder.encode([str(q) for q in q2_list], normalize_embeddings=True, batch_size=64)
+    return (a * b).sum(axis=1)
+
+
 def build_features(q1_list, q2_list, tfidf):
     a = [preprocess_text(q) for q in q1_list]
     b = [preprocess_text(q) for q in q2_list]
@@ -36,4 +50,6 @@ def build_features(q1_list, q2_list, tfidf):
                      "word_count_diff": abs(len(wx) - len(wy)),
                      "common_words": len(set(wx) & set(wy)),
                      "cosine_similarity": float(cosine_similarity(va[i], vb[i])[0, 0])})
-    return pd.DataFrame(rows), a, b
+    X = pd.DataFrame(rows)
+    X["embedding_similarity"] = embedding_similarity(q1_list, q2_list)
+    return X, a, b

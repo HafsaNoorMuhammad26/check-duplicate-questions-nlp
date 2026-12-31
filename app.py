@@ -70,7 +70,7 @@ st.sidebar.info("""
 
 st.sidebar.header("Model Info")
 st.sidebar.text("Algorithm: Random Forest")
-st.sidebar.text("Features: TF-IDF, text statistics")
+st.sidebar.text("Features: sentence embeddings, TF-IDF, text statistics")
 st.sidebar.text("Accuracy: see train_model.py output")
 
 # Load model and resources
