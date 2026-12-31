@@ -1,5 +1,8 @@
 # Check Duplicate Questions – NLP
 
+🚀 **Live demo:** https://check-duplicate-questions-nlp-29cap2e2aaruagxvxv5rco.streamlit.app  
+📂 **Repository:** https://github.com/HafsaNoorMuhammad26/check-duplicate-questions-nlp
+
 ## 📌 Project Description
 
 Detects whether two questions are duplicates (ask the same thing), as on Quora or Stack Overflow. It combines sentence embeddings, TF-IDF similarity and simple text statistics in a Random Forest classifier, with a Streamlit demo app.
@@ -97,3 +100,8 @@ This overwrites the files in `models/`. Creating embeddings can take a long time
 ## 📦 Technologies Used
 
 Python, Sentence Transformers, scikit-learn, NLTK, pandas, NumPy, Streamlit
+
+## 👩‍💻 Author
+
+**Hafsa Noor Muhammad**  
+GitHub: [@HafsaNoorMuhammad26](https://github.com/HafsaNoorMuhammad26)
